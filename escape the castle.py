@@ -27,6 +27,8 @@ print(f"Your journey begins now, {player_name}! You are armed with a {player_wea
 HP = 100
 Stamina = 100
 Gems = False
+inventory = []
+
 
 print(f"\n***PLAYER STATS***")
 print(f"Name: {player_name}")
@@ -42,20 +44,26 @@ print(f"\n Your story starts here")
 
 print("You have awoke in a dark cell")
 
-choice=input("\nWould you like to investigate the door,window or bed?")
+has_item = False
 
-if choice=="door":
-    print("you walk up to the door and look through the bars but see no way out")
-elif choice=="window":
-    print("{player_name}has chosen to check out the window")
-    print("you can see smoke from afar but there isnt a way out")
-elif choice=="bed":
-    print("you search under the bed and find a pin")
-    print("TIP use this to picklock a door")
-else:
-    print("you have chosen to not investigate anything")
+while has_item == False:
+    choice=input("\nWould you like to investigate the door,window or bed?").lower()
 
-inventory = ['pin']
+    if choice=="door":
+      print("you walk up to the door and look through the bars but see no way out")
+
+    elif choice=="window":
+     print(f"{player_name}has chosen to check out the window")
+     print("you can see smoke from afar but there isnt a way out")
+
+    elif choice=="bed":
+     print("you search under the bed and find a pin")
+     inventory.append ("pin")
+     has_item = True
+     print("TIP use this to picklock a door")
+    else:
+     print("you have chosen to not investigate anything")
+
 print (f"\nyou picklock the cell door and are meeted with a dark gloomy hallway")
 print(" You walk down the hallway and see a open cell with a box")
 choose=input("Would You Like To Open The Box?" "( yes or no)").lower()
