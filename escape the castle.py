@@ -39,3 +39,36 @@ print(f"Gems: {Gems}")
 print(f"\n{player_name}, you find yourself in a dark cell.")
 print ("You hear the sound of chains bashing together and thuds echoing down the hallway...")
 print(f"\n Your story starts here")
+
+print("You have awoke in a dark cell")
+
+choice=input("\nWould you like to investigate the door,window or bed?")
+
+if choice=="door":
+    print("you walk up to the door and look through the bars but see no way out")
+elif choice=="window":
+    print("{player_name}has chosen to check out the window")
+    print("you can see smoke from afar but there isnt a way out")
+elif choice=="bed":
+    print("you search under the bed and find a pin")
+    print("TIP use this to picklock a door")
+else:
+    print("you have chosen to not investigate anything")
+
+inventory = ['pin']
+print (f"\nyou picklock the cell door and are meeted with a dark gloomy hallway")
+print(" You walk down the hallway and see a open cell with a box")
+choose=input("Would You Like To Open The Box?" "( yes or no)").lower()
+if choose == "yes":
+    print("You have found armour!")
+    inventory.append('armour')
+
+else:
+    print("you have chosen to leave the box alone")
+
+print(f"\nYour inventory:{inventory}")
+
+if "armour"in inventory:
+    print("You have equipped armour")
+else:
+    print("You are vunerable")
