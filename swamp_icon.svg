@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Swamp icon">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7aa66a"/>
+      <stop offset="1" stop-color="#c1bd74"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4d8a75"/>
+      <stop offset="1" stop-color="#183f3b"/>
+    </linearGradient>
+  </defs>
+
+  <circle cx="256" cy="256" r="248" fill="#102d27"/>
+  <circle cx="256" cy="256" r="226" fill="url(#sky)" stroke="#d8d49a" stroke-width="10"/>
+
+  <path d="M30 248 C85 218 122 261 178 238 C238 213 287 260 342 229 C403 195 444 223 482 211 L482 482 L30 482 Z" fill="#315c43"/>
+  <path d="M30 292 C94 278 150 314 211 291 C270 269 321 312 382 288 C423 272 454 278 482 270 L482 482 L30 482 Z" fill="url(#water)"/>
+
+  <path d="M42 482 C72 430 105 426 132 482 Z" fill="#1d4a37"/>
+  <path d="M388 482 C417 421 458 420 482 456 L482 482 Z" fill="#1d4a37"/>
+
+  <g fill="none" stroke="#183e30" stroke-width="9" stroke-linecap="round">
+    <path d="M94 390 C94 326 105 280 118 238"/>
+    <path d="M118 238 C126 220 137 207 153 201"/>
+    <path d="M118 238 C112 211 108 191 111 173"/>
+    <path d="M416 390 C416 329 406 282 392 240"/>
+    <path d="M392 240 C383 218 371 205 356 198"/>
+  </g>
+
+  <g fill="#2a5037" stroke="#183e30" stroke-width="5">
+    <ellipse cx="151" cy="199" rx="18" ry="38" transform="rotate(28 151 199)"/>
+    <ellipse cx="112" cy="171" rx="17" ry="34" transform="rotate(-8 112 171)"/>
+    <ellipse cx="354" cy="197" rx="18" ry="38" transform="rotate(-28 354 197)"/>
+  </g>
+
+  <g fill="#6d3d26">
+    <ellipse cx="96" cy="238" rx="13" ry="37"/>
+    <ellipse cx="416" cy="240" rx="13" ry="37"/>
+  </g>
+  <g fill="#987044">
+    <ellipse cx="96" cy="202" rx="16" ry="27"/>
+    <ellipse cx="416" cy="204" rx="16" ry="27"/>
+  </g>
+
+  <ellipse cx="253" cy="327" rx="112" ry="22" fill="#92c3a0" opacity="0.35"/>
+  <ellipse cx="221" cy="353" rx="48" ry="18" fill="#76a67a" stroke="#183f3b" stroke-width="7"/>
+  <ellipse cx="221" cy="351" rx="31" ry="10" fill="#95bb7f"/>
+  <path d="M247 350 L271 340 L251 365 Z" fill="#183f3b"/>
+
+  <ellipse cx="332" cy="389" rx="58" ry="19" fill="#78a97b" stroke="#183f3b" stroke-width="7"/>
+  <ellipse cx="332" cy="387" rx="38" ry="10" fill="#9bbb7d"/>
+  <path d="M358 387 L385 376 L363 402 Z" fill="#183f3b"/>
+
+  <g fill="#d9d6a1" opacity="0.9">
+    <circle cx="154" cy="348" r="5"/>
+    <circle cx="175" cy="369" r="4"/>
+    <circle cx="298" cy="316" r="5"/>
+  </g>
+</svg>
