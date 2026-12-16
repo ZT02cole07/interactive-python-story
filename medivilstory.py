@@ -5,12 +5,13 @@ import random
 import streamlit as st
 from dotenv import load_dotenv
 from google import genai
+from google.genai import errors
 
 if load_dotenv is not None:
     load_dotenv()
 
 api_key=os.getenv("GEMINI_API_KEY")
-client=genai.Client(api_key=api_key)if api_key is not None else None
+client=genai.Client(api_key=api_key) if api_key else None
 
 
 st.set_page_config(page_title="The Ruined ages.", page_icon="swamp_icon.svg", layout="centered")
@@ -23,7 +24,7 @@ if "game_started" not in st.session_state:
 def start_game(name):
     st.session_state.game_started=True
     st.session_state.player_name=name
-    st.session_state.health=100
+    st.session_state.health=50
     st.session_state.max_health=100
     st.session_state.inventory=[]
     st.session_state.rooms = ["swamp", "village", "desert", "dungeon", "boss room", "church"]
@@ -34,7 +35,6 @@ def start_game(name):
     st.session_state.action_complete = False
 
 def restart_game():
-    """clear the last action and continue to next area"""
     st.session_state.clear()
     st.rerun()
 
@@ -47,12 +47,11 @@ def continue_game():
     st.rerun()
 
 def get_current_area():
-    """use area number to find name of current area"""
     return st.session_state.rooms[st.session_state.room_number]
 
 def generate_story(area, action, outcome, fallback):
-    """Ask Gemini to narrate an event, as in the final app."""
     if client is None:
+        st.info("GEMINI_API_KEY is not set; showing the built-in story.")
         return fallback
 
     inventory_text = ", ".join(st.session_state.inventory)
@@ -91,20 +90,19 @@ Do not introduce new choices.
     except Exception as error:
         st.error(f"Gemini error: {error} ")
         return fallback
-
+    
 #reusable display function
 
 def show_area(title, description):
-    """Display a area heading and its description."""
     st.header(title)
     st.write(description)
  
 def show_player_info():
-    """show  player info in the main page."""
     st.subheader(f"🧑 {st.session_state.player_name}")
     leftCol, rightCol = st.columns(2)
     with leftCol:
         st.write(f"❤️ Health: {st.session_state.health} / {st.session_state.max_health}")
+        st.progress(st.session_state.health / st.session_state.max_health)
     with rightCol:
         st.write(f"🎒 Inventory: {', '.join(st.session_state.inventory)}")
     st.caption(f"Room {st.session_state.room_number + 1} of {len(st.session_state.rooms)}")
@@ -118,7 +116,6 @@ def set_result(result_type, message, value=""):
     st.rerun()
 
 def show_result():
-    """Show a message based on the saved result."""
     kind = st.session_state.result_type
     message = st.session_state.result_message
     value=st.session_state.result_value
@@ -127,20 +124,22 @@ def show_result():
         st.write(message)
     elif kind == "damage":
         st.error(f"💔 DAMAGE: You lose {value} health.")
+        if message:
+            st.write(message)
     elif kind == "heal":
         st.success(f"💚 HEALED: You recover {value} health.")
+        if message:
+            st.write(message)
     elif kind == "success":
         st.success(message)
     else:
         st.info(message)
 
-def show_continue_button(text ="Continue"):
-    """can only Continue if room action is finished."""  
+def show_continue_button(text ="Continue"): 
     if st.button(text):
         continue_game()
 
 def add_item(item):
-    """Avoid duplicate items when a button is clicked again."""
     if item not in st.session_state.inventory:
         st.session_state.inventory.append(item)
 
@@ -152,7 +151,9 @@ def remove_item(item):
         st.session_state.inventory.remove(item)
 
 def take_damage(amount):
-    st.session_state.health = max(0, st.session_state.health - amount)
+    old_health = st.session_state.health
+    st.session_state.health = max(0, old_health - amount)
+    return old_health - st.session_state.health
 
 def heal_player(amount):
     old_health = st.session_state.health
@@ -175,10 +176,9 @@ success_fallback, failure_outcome, failure_fallback, damage, bonus_item = ""):
             story = generate_story(room, action, success_outcome, success_fallback)
             set_result("success", story)
         else:
-            take_damage(damage)
+            actual_damage = take_damage(damage)
             story = generate_story(room, action, failure_outcome, failure_fallback)
-            set_result("damage", story, damage)
- 
+            set_result("damage", story, actual_damage)
         st.rerun()
 
 #start screen
@@ -194,13 +194,16 @@ if not st.session_state.game_started:
             st.warning("Please enter your name first")
 
 else:
-    show_player_info()
-
     if st.session_state.room_number >= len(st.session_state.rooms):
-        st.success(f"You escaped the Church, {st.session_state.player_name}!")
-        if st.button("Play again"):
+        st.balloons()
+        st.title("🏆 Victory!")
+        st.success(f"You solved the riddle and escaped the church, {st.session_state.player_name}!")
+        st.write("You have escaped the ruined lands. Your adventure is complete.")
+        if st.button("Play again", key="play_again"):
             restart_game()
         st.stop()
+
+    show_player_info()
 
     if st.session_state.health <= 0:
         show_area("💀 Game Over", "You were not worthy enough, The Church has slain another victim.")
@@ -222,9 +225,10 @@ else:
         if not st.session_state.action_complete:
             left, right = st.columns(2)
             with left:
-                if st.button("buy a weapon/armour"):
+                if st.button("buy a some armour"):
                     add_item("armour")
-                    set_result("item", "You found armour!")
+                    healed = heal_player(50)
+                    set_result("heal", "The armour restores some health!", healed)
                          
             with right:
                 if st.button("Leave the blacksmith"):
@@ -242,7 +246,7 @@ else:
                 if st.button("🔎 Investigate"):
                     if "Great power" not in st.session_state.inventory:
                         st.session_state.inventory.append("Great power")
-                    set_result("item", "You find Great power.", "Great power")
+                    set_result("stat boost", "You find great power and receive a stat boost!")
             with right:
                 if st.button("🚪 Leave the desert"):
                     set_result("story", "You leave the desert without aquiring the great power.")
@@ -255,8 +259,9 @@ else:
         show_area("dungeon", "A strange purple mist is coming from ahead.")
         if not st.session_state.action_complete:
             if st.button("investigate where the mist is coming from"):
-                set_result("story", "You slowly walk towoards the dungeon. You feel hopeful.")
-                set_result(" story", "you find a guard and take him on!")
+                damage = 10 if has_item("armour") else 20
+                actual_damage = take_damage(damage)
+                set_result("damage", "You slowly walk towards the dungeon and fight off the knight, then continue.", actual_damage)
             if st.button("🚪 Leave it alone"):
                 set_result("story", "You leave the dungeon behind.")
         else:
@@ -269,34 +274,48 @@ else:
         if not st.session_state.action_complete:
             left, right = st.columns(2)
             with left:
-                if st.button("⚔️ Fight the Orc"):
-                    outcome = "You fend off the Orc and can march on."
-                    story = generate_story(
-                        "The boss Room",
-                        "fight the Orc",
-                        outcome,
-                        "You dodge the knight's sword and hit him with a killer blow"
-                    )
-                    set_result("success", story)
+                chance_encounter(
+                    "⚔️ Fight the Orc",
+                    "The boss room",
+                    "fight the Orc",
+                    4,
+                    "You fend off the Orc and can march on.",
+                    "You defeat the Orc and can march on.",
+                    "The Orc wounds you badly before you escape.",
+                    "The Orc wounds you before you escape.",
+                    25,
+                    "armour"
+                )
             with right:
-                if st.button("🏃 Run past"):
-                    outcome = "You escape past the Orc without injury."
-                    story = generate_story(
-                        "The boss Room",
-                        "run past the Orc",
-                        outcome,
-                        "You sprint away from the Orc and look for a way to escape the boss room.",
-                    )
-                    set_result("success", story)
+                chance_encounter(
+                    "🏃 Run past",
+                    "The boss room",
+                    "run past the Orc",
+                    3,
+                    "You escape past the Orc without injury.",
+                    "You sprint past the Orc and escape the boss room.",
+                    "The Orc catches you and leaves you injured.",
+                    "The Orc catches you and leaves you injured.",
+                    15,
+                    "Great power"
+                )
         else:
             show_result()
             show_continue_button("Continue to the exit")
 
     elif area == "church":
-        show_area("The ruined church", "The church doors stand open. Your escape is within reach.")
+        show_area("The ruined church", "A locked door bars your escape. Solve the riddle to open it.")
         if not st.session_state.action_complete:
-            if st.button("Enter the church"):
-                set_result("success", "You cross the threshold and escape the ruined lands.")
+            st.write("I speak without a mouth and hear without ears. I have no body, but come alive with the wind. What am I?")
+            with st.form("church_riddle_form"):
+                answer = st.text_input("Your answer")
+                submitted = st.form_submit_button("Answer the riddle")
+
+            if submitted:
+                if answer.strip().casefold() == "echo":
+                    set_result("success", "The echo answers, and the church door swings open. You escape!")
+                else:
+                    st.error("That is not the answer. Try again.")
         else:
             show_result()
             show_continue_button("Finish the journey")
