@@ -15,7 +15,13 @@ client=genai.Client(api_key=api_key) if api_key else None
 
 
 st.set_page_config(page_title="The Ruined ages.", page_icon="swamp_icon.svg", layout="centered")
-st.title("The Ruiend ages.")
+st.markdown(
+    '<h1 style="font-weight: 700; font-style: italic;">'
+    '<span style="color: #8B4513;">The Ruiend </span>'
+    '<span style="color: #228B22;">ages.</span>'
+    '</h1>',
+    unsafe_allow_html=True,
+)
 
 #game setup
 if "game_started" not in st.session_state:
@@ -281,8 +287,8 @@ else:
                     4,
                     "You fend off the Orc and can march on.",
                     "You defeat the Orc and can march on.",
-                    "The Orc wounds you badly before you escape.",
-                    "The Orc wounds you before you escape.",
+                    "The Orc wounds you badly before you try escape.",
+                    "The Orc wounds you before you try escape.",
                     25,
                     "armour"
                 )
@@ -301,10 +307,18 @@ else:
                 )
         else:
             show_result()
-            show_continue_button("Continue to the exit")
+            if st.session_state.result_type == "damage":
+                if st.button("Face the Orc again"):
+                    st.session_state.action_complete = False
+                    st.session_state.result_type = ""
+                    st.session_state.result_message = ""
+                    st.session_state.result_value = ""
+                    st.rerun()
+            else:
+                show_continue_button("Continue to the exit")
 
     elif area == "church":
-        show_area("The ruined church", "A locked door bars your escape. Solve the riddle to open it.")
+        show_area("The ruined church", "A pope blocks your escape. Solve the riddle to open it.")
         if not st.session_state.action_complete:
             st.write("I speak without a mouth and hear without ears. I have no body, but come alive with the wind. What am I?")
             with st.form("church_riddle_form"):
