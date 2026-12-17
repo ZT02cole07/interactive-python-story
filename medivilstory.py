@@ -39,6 +39,8 @@ def start_game(name):
     st.session_state.result_message = ""
     st.session_state.result_value = ""
     st.session_state.action_complete = False
+    st.session_state.church_riddle_attempts = 0
+    st.session_state.church_slay_offered = False
 
 def restart_game():
     st.session_state.clear()
@@ -320,16 +322,38 @@ else:
     elif area == "church":
         show_area("The ruined church", "A pope blocks your escape. Solve the riddle to open it.")
         if not st.session_state.action_complete:
-            st.write("I speak without a mouth and hear without ears. I have no body, but come alive with the wind. What am I?")
-            with st.form("church_riddle_form"):
-                answer = st.text_input("Your answer")
-                submitted = st.form_submit_button("Answer the riddle")
+            if st.session_state.church_slay_offered:
+                st.warning("You have failed the riddle three times. Do you wish to slay the pope?")
+                left, right = st.columns(2)
+                with left:
+                    if st.button("Yes, slay the pope"):
+                        if roll_dice(6) <= 3:
+                            st.session_state.health = 0
+                            st.rerun()
+                        else:
+                            set_result("success", "You slay the pope and force the church door open. You escape!")
+                with right:
+                    if st.button("No, keep solving"):
+                        st.session_state.church_riddle_attempts = 0
+                        st.session_state.church_slay_offered = False
+                        st.rerun()
+            else:
+                st.write("I speak without a mouth and hear without ears. I have no body, but come alive with the wind. What am I?")
+                with st.form("church_riddle_form"):
+                    answer = st.text_input("Your answer")
+                    submitted = st.form_submit_button("Answer the riddle")
 
-            if submitted:
-                if answer.strip().casefold() == "echo":
-                    set_result("success", "The echo answers, and the church door swings open. You escape!")
-                else:
-                    st.error("That is not the answer. Try again.")
+                if submitted:
+                    if answer.strip().casefold() == "echo":
+                        set_result("success", "The echo answers, and the church door swings open. You escape!")
+                    else:
+                        st.session_state.church_riddle_attempts += 1
+                        if st.session_state.church_riddle_attempts >= 3:
+                            st.session_state.church_slay_offered = True
+                            st.rerun()
+                        else:
+                            remaining = 3 - st.session_state.church_riddle_attempts
+                            st.error(f"That is not the answer. Try again. {remaining} {'try' if remaining == 1 else 'tries'} remaining.")
         else:
             show_result()
             show_continue_button("Finish the journey")
