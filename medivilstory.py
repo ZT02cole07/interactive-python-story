@@ -233,7 +233,7 @@ else:
         if not st.session_state.action_complete:
             left, right = st.columns(2)
             with left:
-                if st.button("buy a some armour"):
+                if st.button("buy some armour"):
                     add_item("armour")
                     healed = heal_player(50)
                     set_result("heal", "The armour restores some health!", healed)
